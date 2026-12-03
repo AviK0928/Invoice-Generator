@@ -34,6 +34,9 @@
 
     <properties>
         <java.version>21</java.version>
+        <!-- Overrides the Boot-managed version. Docker Engine 29 rejects the
+             API 1.32 that older releases open with. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
         <!-- Explicit, not merely implied by java.version, which on its own
              sets nothing. `common` compiled to Java 8 for a while because of
              exactly that. -->
@@ -244,10 +247,9 @@
 
     <profiles>
         <!--
-          Testcontainers 1.21 negotiates Docker API 1.32, which the Codespace's
-          docker-in-docker daemon rejects (minimum 1.40). Activated only when CI
-          is unset, so it never applies on a GitHub Actions runner where the
-          daemon is plain and these settings are at best redundant.
+          Pins the Docker API version and socket for local runs, first needed
+          for the Codespace's docker-in-docker daemon. Activated only when CI
+          is unset, so it never applies on a GitHub Actions runner.
 
           The @{failsafeArgLine} prefix is load-bearing. This <argLine>
           replaces the one in the main build rather than merging with it, so
@@ -268,7 +270,7 @@
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-failsafe-plugin</artifactId>
                         <configuration>
-                            <argLine>@{failsafeArgLine} -Dapi.version=1.43 -Ddocker.host=unix:///var/run/docker.sock</argLine>
+                            <argLine>@{failsafeArgLine} -Dapi.version=1.44 -Ddocker.host=unix:///var/run/docker.sock</argLine>
                         </configuration>
                     </plugin>
                 </plugins>
