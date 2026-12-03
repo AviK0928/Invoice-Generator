@@ -74,7 +74,7 @@ application. Everything after the first request is fast.
 
 **Without a token you get 401**, including on paths that do not exist. That is
 `anyRequest().denyAll()` doing its job, not a broken deployment. The root `/`
-redirects to Swagger so the bare URL is not a dead end.
+serves the web UI; log in there with the demo account.
 
 **The database is public and writable.** The demo account can create and delete,
 so what you find there may not be what was seeded. Nothing sensitive is stored.
@@ -175,7 +175,9 @@ Build and test everything:
   file is a mail provider and a queue, not an architectural question.
 - **No Kubernetes manifests.** They would be a claim without a cluster to verify
   against.
-- **No frontend.** This is a backend project; Swagger is the interface.
+- **Only a minimal frontend.** The consolidated app serves a static UI at `/`
+  (plain HTML, CSS and JavaScript, no build step). It is a convenience over the
+  API, not the focus of the project.
 - **Kafka does not run in the hosted demo.** It runs locally and in CI. The event
   contracts are real; the broker is not.
 - **No automated retention or backup.** The archive grows unbounded, and

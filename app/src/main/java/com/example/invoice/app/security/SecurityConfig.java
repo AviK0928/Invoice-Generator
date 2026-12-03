@@ -38,7 +38,11 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                                                 .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                                                 .requestMatchers("/error").permitAll()
-                                                .requestMatchers("/", "/swagger-ui.html", "/swagger-ui/**",
+                                                // The web UI: static files only. The data behind it is still
+                                                // under /api/** and needs a token.
+                                                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.js", "/app.css")
+                                                .permitAll()
+                                                .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
                                                                 "/webjars/**", "/v3/api-docs/**", "/v3/api-docs")
                                                 .permitAll()
                                                 .requestMatchers("/api/**").authenticated()
