@@ -127,12 +127,24 @@ public class InvoiceService {
                                 toArchiveEvent(invoice, customer, archiveType));
         }
 
+        /**
+         * Records DELETE_INVOICE so export-service drops its copy; without it a
+         * deleted invoice stayed in the monthly export. Recorded on invoice-events,
+         * the topic that created the copy, so the two travel in order.
+         */
         @Transactional
         public void deleteInvoice(Long invoiceId) {
-                if (!invoiceRepository.existsById(invoiceId)) {
-                        throw new InvoiceNotFoundException(invoiceId);
-                }
+                Invoice invoice = invoiceRepository.findById(invoiceId)
+                                .orElseThrow(() -> new InvoiceNotFoundException(invoiceId));
+                InvoiceEventDTO event = InvoiceEventDTO.builder()
+                                .invoiceId(invoiceId)
+                                .customerId(invoice.getCustomerId())
+                                .eventType(InvoiceEventType.DELETE_INVOICE)
+                                .build();
+
                 deleteInvoiceById(invoiceId);
+                outbox.record(AGGREGATE, invoiceId, TOPIC_INVOICE_EVENTS,
+                                InvoiceEventType.DELETE_INVOICE.name(), event);
         }
 
         /**

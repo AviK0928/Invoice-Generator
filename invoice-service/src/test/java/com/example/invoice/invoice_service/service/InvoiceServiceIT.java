@@ -113,6 +113,24 @@ class InvoiceServiceIT extends IntegrationTest {
         assertThat(outboxRepository.count()).isZero();
     }
 
+    @Test
+    @DisplayName("deleting an invoice records an event for downstream copies")
+    void deleteRecordsAnOutboxEvent() {
+        Long id = invoiceService.createInvoice(request()).getInvoiceId();
+        outboxRepository.deleteAll();
+
+        invoiceService.deleteInvoice(id);
+
+        assertThat(invoiceRepository.existsById(id)).isFalse();
+        assertThat(outboxRepository.findAll())
+                .singleElement()
+                .satisfies(e -> {
+                    assertThat(e.getTopic()).isEqualTo("invoice-events");
+                    assertThat(e.getAggregateId()).isEqualTo(id.toString());
+                    assertThat(e.getEventType()).isEqualTo("DELETE_INVOICE");
+                });
+    }
+
     // ------------------------------------------------------------- fixtures
 
     private InvoiceRequestDTO request() {

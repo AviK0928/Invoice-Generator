@@ -8,4 +8,6 @@ import java.util.UUID;
 
 public interface PdfDocumentRepository extends JpaRepository<PdfDocument, UUID> {
     long deleteByCreatedAtBefore(LocalDateTime cutoff);
+
+    long deleteByInvoiceId(Long invoiceId);
 }
