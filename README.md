@@ -11,7 +11,7 @@ shortcut.
 
 ## Live demo
 
-### **[Open the API →](https://invoice-generator-e1z8.onrender.com/swagger-ui.html)**
+### **[Open the web UI →](https://invoice-generator-e1z8.onrender.com/)** · [API docs (Swagger)](https://invoice-generator-e1z8.onrender.com/swagger-ui.html)
 
 Every endpoint under `/api` requires a bearer token except the login itself. You
 get one by logging in with the demo account below — there is no signup, and the
@@ -22,6 +22,16 @@ token is valid for 60 minutes.
 | Username | Password |
 |---|---|
 | `user` | `pO?MW4pr#n` |
+
+### Using the web UI
+
+Open the link above and log in with the demo account. From there you can manage
+customers and invoices, download PDFs, view the archive, and import or export
+data. On a cold start the page itself can take up to two minutes to load.
+
+The UI frontend (the HTML, CSS and JavaScript in
+[`app/src/main/resources/static`](app/src/main/resources/static)) was generated
+with Claude, Anthropic's AI assistant.
 
 ### Using it from Swagger
 
@@ -58,7 +68,7 @@ curl -s $APP/actuator/health
 
 TOKEN=$(curl -s -X POST $APP/api/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"username":"user","password":"<user-password>"}' \
+  -d '{"username":"user","password":"pO?MW4pr#n"}' \
   | sed 's/.*"accessToken":"\([^"]*\)".*/\1/')
 
 curl -s -H "Authorization: Bearer $TOKEN" "$APP/api/customers?page=0&size=10"
@@ -83,13 +93,6 @@ so what you find there may not be what was seeded. Nothing sensitive is stored.
 `ROLE_`-prefixed authorities, but no endpoint requires one yet — method-level
 authorization is a gap, listed among the omissions below rather than dressed up
 as a design.
-
-Fill in <user-password> in all four places — the table, the Swagger step, and the curl block. Use the one you verified returns 200 against $APP.
-
-The last paragraph is what makes publishing a single account honest: you say plainly that the role mechanism exists and isn't enforced, rather than letting a reviewer discover it and wonder what else is claimed but absent. It pairs with the Not included, deliberately bullet:
-- **No method-level authorization.** Roles are issued in the token and mapped to
-  authorities; nothing consumes them. The `admin` and `user` accounts have
-  identical access. The mechanism is complete, the policy is not.
 
 There is seeded data: three customers, three invoices in `SUCCESSFUL`, `PENDING`
 and `OVERDUE`, and one PDF already generated and waiting at request id
